@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pramila's Festivities - Order Sweets</title>
+  <style>
+    :root{--accent:#7b2b1a;--muted:#f6ebdf;--card:#fff;--shadow:0 6px 18px rgba(0,0,0,0.08)}
+    *{box-sizing:border-box;font-family: 'Segoe UI', Roboto, system-ui, sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#fbf2e8,#fff);color:#3b2a24}
+    header{background:rgba(123,43,26,0.06);padding:28px 20px;text-align:center}
+    header h1{margin:0;font-family: Georgia, 'Times New Roman', serif;letter-spacing:1px}
+    .container{max-width:1000px;margin:20px auto;padding:18px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .menu{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow)}
+    .menu img{max-width:100%;border-radius:10px;margin-bottom:12px}
+    .items{display:flex;flex-direction:column;gap:12px}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px}
+    .item .left{line-height:1}
+    .item h3{margin:0;font-size:18px}
+    .item p{margin:2px 0 0;font-size:13px;color:#6b4f47}
+    .right{display:flex;gap:8px;align-items:center}
+    .right input[type=number]{width:70px;padding:6px;border-radius:6px;border:1px solid #ddd}
+    button.btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .cart{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);position:sticky;top:20px}
+    .cart h3{margin-top:0}
+    .cart-list{min-height:80px}
+    .cart-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eee}
+    .tot{font-weight:700;font-size:18px;margin-top:12px}
+    form.checkout{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+    input[type=text],input[type=tel],textarea{padding:8px;border:1px solid #ddd;border-radius:6px}
+    footer{font-size:13px;text-align:center;padding:18px;color:#6b4f47}
+    @media(max-width:880px){.grid{grid-template-columns:1fr}.cart{position:relative;top:auto}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pramila's Festivities — Order Sweets</h1>
+    <div style="margin-top:6px;color:#6b4f47">Homemade sweets made with pure ghee — place your order below</div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <section class="menu">
+        <img src="assets/menu.jpg" alt="Menu photo">
+
+        <div class="items" id="items">
+          <!-- Menu items loaded by JS -->
+        </div>
+      </section>
+
+      <aside class="cart">
+        <h3>Your Cart</h3>
+        <div class="cart-list" id="cart-list">No items yet.</div>
+        <div class="tot">Total: ₹<span id="total">0</span></div>
+
+        <form class="checkout" id="checkout-form">
+          <input type="text" id="cust-name" placeholder="Full name" required />
+          <input type="tel" id="cust-phone" placeholder="Phone (e.g. +91...)" required />
+          <textarea id="cust-address" rows="3" placeholder="Delivery address" required></textarea>
+          <label>Preferred date: <input type="date" id="del-date" required></label>
+          <button type="submit" class="btn">Place Order (Demo)</button>
+        </form>
+
+        <div style="margin-top:10px;font-size:13px;color:#6b4f47">
+          For bulk orders (more than 3kg) please give orders 5 days prior.<br>For regular orders give 2 days prior.
+        </div>
+      </aside>
+    </div>
+
+    <section style="margin-top:18px;">
+      <h3 style="margin-bottom:6px">Contact</h3>
+      <div>Phone / WhatsApp: 9416397821 • 7988818880 • 8053113013</div>
+      <p style="margin-top:8px;color:#6b4f47">Note: This is a demo single-file ordering site. Payment and delivery are simulated.</p>
+    </section>
+  </div>
+
+  <footer>
+    © Pramila's Festivities
+  </footer>
+
+<script>
+const menu = [
+  {id:1,name:'Gond Paak / Burfi (Per KG)',price:655,unit:'kg'},
+  {id:2,name:'Besan Chakki / Ladoo (Per KG)',price:595,unit:'kg'},
+  {id:3,name:'Kesar Nariyal Burfi (Per KG)',price:455,unit:'kg'},
+  {id:4,name:'Walnut Squares (Per KG)',price:1095,unit:'kg'},
+  {id:5,name:'Kesariya Peda (Per KG)',price:655,unit:'kg'},
+  {id:6,name:'Ghewar Sweet (Big)',price:195,unit:'pc'},
+  {id:7,name:'Ghewar Sweet (Small)',price:125,unit:'pc'},
+  {id:8,name:'Ghewar Fika (Big)',price:155,unit:'pc'},
+  {id:9,name:'Ghewar Fika (Small)',price:95,unit:'pc'},
+  {id:10,name:'Ghewar Malai (Big)',price:275,unit:'pc'},
+  {id:11,name:'Ghewar Malai (Small)',price:175,unit:'pc'}
+];
+
+const itemsDiv = document.getElementById('items');
+const cartList = document.getElementById('cart-list');
+const totalEl = document.getElementById('total');
+let cart = {};
+
+function formatPrice(x){return x.toFixed(2)}
+
+function renderMenu(){
+  menu.forEach(m=>{
+    const el = document.createElement('div'); el.className='item';
+    el.innerHTML = `
+      <div class="left">
+        <h3>${m.name}</h3>
+        <p>₹ ${m.price} / ${m.unit}</p>
+      </div>
+      <div class="right">
+        <input type="number" min="0" value="0" data-id="${m.id}" />
+        <button class="btn" data-id="${m.id}">Add</button>
+      </div>
+    `;
+    itemsDiv.appendChild(el);
+  });
+}
+
+function updateCartUI(){
+  const rows = [];
+  let total = 0;
+  for(const id in cart){
+    const it = menu.find(m=>m.id==id);
+    const qty = cart[id];
+    const sub = it.price * qty;
+    total += sub;
+    rows.push(`<div class="cart-row"><div>${it.name} x ${qty}</div><div>₹ ${formatPrice(sub)}</div></div>`);
+  }
+  cartList.innerHTML = rows.length?rows.join(''): 'No items yet.';
+  totalEl.textContent = formatPrice(total);
+}
+
+itemsDiv.addEventListener('click',e=>{
+  if(e.target.matches('button')){
+    const id = e.target.getAttribute('data-id');
+    const numInput = itemsDiv.querySelector(`input[data-id='${id}']`);
+    const qty = parseFloat(numInput.value) || 0;
+    if(qty<=0){ alert('Enter a quantity greater than zero'); return }
+    cart[id] = (cart[id] || 0) + qty;
+    numInput.value = 0;
+    updateCartUI();
+  }
+});
+
+cartList.addEventListener('dblclick',e=>{
+  const text = e.target.textContent || '';
+  const match = text.match(/^(.*) x (\d+)/);
+  if(match){
+    const name = match[1].trim();
+    const it = menu.find(m=>m.name===name);
+    if(it){ delete cart[it.id]; updateCartUI(); }
+  }
+});
+
+const form = document.getElementById('checkout-form');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(Object.keys(cart).length===0){ alert('Cart is empty'); return }
+  const order = {
+    id: 'ORD' + Math.random().toString(36).substring(2,9).toUpperCase(),
+    name: document.getElementById('cust-name').value,
+    phone: document.getElementById('cust-phone').value,
+    address: document.getElementById('cust-address').value,
+    date: document.getElementById('del-date').value,
+    items: Object.keys(cart).map(id=>({
+      ...menu.find(m=>m.id==id), qty: cart[id]
+    }))
+  };
+
+  let msg = `Order placed (demo) - ${order.id}\nName: ${order.name}\nPhone: ${order.phone}\nDate: ${order.date}\n\nItems:\n`;
+  order.items.forEach(it=> msg += `${it.name} x ${it.qty} = ₹ ${formatPrice(it.price*it.qty)}\n`);
+  msg += `\nTotal: ₹${totalEl.textContent}`;
+  alert(msg);
+
+  cart = {}; updateCartUI(); form.reset();
+});
+
+renderMenu();
+updateCartUI();
+</script>
+</body>
+</html>
